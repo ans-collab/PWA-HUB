@@ -40,10 +40,14 @@ export async function onRequestGet({ env }: { env: Env }) {
     }
   }
   try {
-    const [projects, scripts] = await Promise.all([
+    const [projects, allScripts] = await Promise.all([
       list<Project>('pages/projects'), list<{ id: string }>('workers/scripts'),
     ])
-    const apps = projects.map(p => ({ name: p.name, host: p.subdomain, type: 'Pages' }))
+    const hubName = 'pwa-hub'
+    const apps = projects
+      .filter(p => p.name !== hubName)
+      .map(p => ({ name: p.name, host: p.subdomain, type: 'Pages' }))
+    const scripts = allScripts.filter(script => script.id !== hubName)
     if (scripts.length) {
       const [domains, account] = await Promise.all([
         list<Domain>('workers/domains'), get<{ subdomain: string }>('workers/subdomain'),
