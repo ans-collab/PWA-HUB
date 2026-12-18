@@ -8,12 +8,11 @@ type AppLink = { name: string; host: string; type: string }
 
 export default function App() {
   const [apps, setApps] = useState<AppLink[]>([])
-  const [message, setMessage] = useState('Loading apps…')
+  const [message, setMessage] = useState<string | null>(null)
 
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
-      setMessage('Loading apps…')
       try {
         const response = await fetch('/api/apps', { signal: controller.signal })
         const data = await response.json()
@@ -33,7 +32,13 @@ export default function App() {
       <h1>PWA Hub</h1>
       <time dateTime={__BUILD_DATE__}>Updated on {buildDate}</time>
     </header>
-    <p role="status">{message || apps.length + (apps.length === 1 ? ' app' : ' apps')}</p>
+    <p role="status" className={message === null ? 'loading' : undefined}>
+      {message === null
+        ? <span className="loading-title">
+            Loading <b>FREE</b> Progressive Web Apps<span className="loading-dots" aria-hidden="true">....</span>
+          </span>
+        : message || apps.length + (apps.length === 1 ? ' app' : ' apps')}
+    </p>
     <section aria-label="Applications">
       {apps.map(({ name, host, type }) =>
         <a key={host} href={'https://' + host} target="_blank" rel="noopener noreferrer">
