@@ -6,7 +6,6 @@ type AppLink = { name: string; host: string; type: string }
 export default function App() {
   const [apps, setApps] = useState<AppLink[]>([])
   const [message, setMessage] = useState('Loading apps…')
-  const [refresh, setRefresh] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -19,17 +18,16 @@ export default function App() {
         setApps(data)
         setMessage(data.length ? '' : 'No apps with a public URL found.')
       } catch {
-        if (!controller.signal.aborted) setMessage('Unable to reach the app directory. Try refreshing.')
+        if (!controller.signal.aborted) setMessage('Unable to reach the app directory. Reload the page to try again.')
       }
     }
     void load()
     return () => controller.abort()
-  }, [refresh])
+  }, [])
 
   return <main>
     <header>
-      <div><small>Cloudflare</small><h1>App hub</h1></div>
-      <button onClick={() => setRefresh(n => n + 1)}>↻ Refresh</button>
+      <h1>PWA Hub</h1>
     </header>
     <p role="status">{message || apps.length + (apps.length === 1 ? ' app' : ' apps')}</p>
     <section aria-label="Applications">
