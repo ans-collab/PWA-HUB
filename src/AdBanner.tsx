@@ -9,15 +9,7 @@ const banners = [
     height: 50,
   },
   {
-    media: window.matchMedia('(width > 768px) and (width < 1360px)'),
-    className: 'tablet-ad',
-    key: '31175a6ef29afb964d73d5a3d5f294c2',
-    width: 728,
-    height: 90,
-  },
-  {
-    // 90% of 1360px fits the directory, a 24px gap and the banner.
-    media: window.matchMedia('(min-width: 1360px)'),
+    media: window.matchMedia('(width > 768px)'),
     className: 'desktop-ad',
     key: '6363f1e9c8658e09ba42bcffe8195802',
     width: 160,

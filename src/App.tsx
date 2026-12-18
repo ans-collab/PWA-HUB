@@ -3,7 +3,7 @@ import AdBanner from './AdBanner'
 import './App.css'
 
 declare const __BUILD_DATE__: string
-const buildDate = new Date(__BUILD_DATE__).toLocaleDateString(undefined, { dateStyle: 'medium' })
+const buildDate = new Date(__BUILD_DATE__).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
 type AppLink = { name: string; host: string; type: string }
 

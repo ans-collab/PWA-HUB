@@ -70,14 +70,12 @@ main:has(> .desktop-ad) > :is(header, p, section) { grid-column: 1; }
 .desktop-ad { grid-column: 2; grid-row: 3; border: 0; }
 main:has(> .desktop-ad) section { align-self: start; }
 
-.mobile-ad { --banner-width: 320px; }
-.tablet-ad { --banner-width: 728px; }
-.mobile-ad, .tablet-ad {
+.mobile-ad {
   display: block;
   border: 0;
   margin-top: 16px;
   /* Use the page gutters when the banner is wider than the directory. */
-  margin-left: max(-5vw, 100% - var(--banner-width));
+  margin-left: max(-5vw, 100% - 320px);
 }
 @media (width < 320px) {
   .mobile-ad { zoom: calc(100vw / 320px); margin-left: -16px; }
