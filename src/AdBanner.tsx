@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const banners = [
   {
@@ -33,36 +33,40 @@ export default function AdBanner() {
     }
   }, [])
 
-  if (!banner) return null
+  const slot = useRef<HTMLDivElement>(null)
 
-  const { className, key, width, height } = banner
-  const options = { key, format: 'iframe', height, width, params: {} }
-  const preview = import.meta.env.DEV ? `<style>
-    body:not(:has(iframe, img, a))::before {
-      content: "Ad preview · ${width} × ${height}";
-      position: absolute; inset: 0; pointer-events: none; z-index: -1;
-      display: grid;
-      place-items: center;
-      height: 100vh;
-      background: #edece7;
-      color: #59615e;
-      font: 13px system-ui;
+  useEffect(() => {
+    const container = slot.current
+    if (!container || !banner) return
+
+    const { key, width, height } = banner
+    const options = { key, format: 'iframe', height, width, params: {} }
+    const host = window as Window & { atOptions?: typeof options }
+    // Wait for React's development-only effect replay before requesting an ad.
+    const frame = requestAnimationFrame(() => {
+      host.atOptions = options
+      const script = document.createElement('script')
+      script.dataset.cfasync = 'false'
+      script.src = `https://bauval.org/22/${key}`
+      container.appendChild(script)
+    })
+
+    return () => {
+      cancelAnimationFrame(frame)
+      container.replaceChildren()
+      if (host.atOptions === options) delete host.atOptions
     }
-  </style>` : ''
-  const snippet = `<!doctype html>
-${preview}
-<body style="margin:0">
-<script>window.atOptions = ${JSON.stringify(options)}</script>
-<script data-cfasync="false" src="https://bauval.org/22/${key}"></script>
-</body>`
+  }, [banner])
 
-  return <iframe
+  if (!banner) return null
+  const { className, key, width, height } = banner
+  return <div
     key={key}
+    ref={slot}
     className={className}
-    title="Advertisement"
-    width={width}
-    height={height}
-    sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
-    srcDoc={snippet}
+    role="complementary"
+    aria-label="Advertisement"
+    style={{ width, height }}
+    data-preview={import.meta.env.DEV ? `Ad preview · ${width} × ${height}` : undefined}
   />
 }

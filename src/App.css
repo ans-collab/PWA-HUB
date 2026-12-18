@@ -80,3 +80,14 @@ main:has(> .desktop-ad) section { align-self: start; }
 @media (width < 320px) {
   .mobile-ad { zoom: calc(100vw / 320px); margin-left: -16px; }
 }
+
+[data-preview]:not(:has(iframe, img, a))::before {
+  content: attr(data-preview);
+  display: grid;
+  place-items: center;
+  height: 100%;
+  background: #edece7;
+  color: #59615e;
+  font: 13px system-ui;
+  pointer-events: none;
+}
