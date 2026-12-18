@@ -31,7 +31,7 @@ export default function App() {
   return <main>
     <header>
       <h1>PWA Hub</h1>
-      <time dateTime={__BUILD_DATE__}>Updated {buildDate}</time>
+      <time dateTime={__BUILD_DATE__}>Updated on {buildDate}</time>
     </header>
     <p role="status">{message || apps.length + (apps.length === 1 ? ' app' : ' apps')}</p>
     <section aria-label="Applications">
