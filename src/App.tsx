@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import AdBanner from './AdBanner'
 import './App.css'
 
 declare const __BUILD_DATE__: string
@@ -32,6 +33,7 @@ export default function App() {
       <h1>PWA Hub</h1>
       <time dateTime={__BUILD_DATE__}>Updated on {buildDate}</time>
     </header>
+    {message !== null && <AdBanner />}
     <p role="status" className={message === null ? 'loading' : undefined}>
       {message === null
         ? <span className="loading-title">
