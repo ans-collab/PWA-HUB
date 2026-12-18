@@ -1,22 +1,35 @@
 type Env = { CF_ACCOUNT_ID?: string; CF_API_TOKEN?: string }
 type Project = { name: string; subdomain: string }
 type Domain = { service: string; hostname: string }
+class DirectoryError extends Error {}
 
 export async function onRequestGet({ env }: { env: Env }) {
-  const { CF_ACCOUNT_ID: id, CF_API_TOKEN: token } = env
+  const id = env.CF_ACCOUNT_ID?.trim()
+  const token = env.CF_API_TOKEN?.trim()
   const headers = { 'Cache-Control': 'private, no-store' }
   if (!id || !/^[a-f0-9]{32}$/i.test(id) || !token)
     return Response.json({ error: 'Check CF_ACCOUNT_ID and CF_API_TOKEN on the server.' }, { status: 500, headers })
 
   const signal = AbortSignal.timeout(15000)
   async function get<T>(path: string) {
-    const response = await fetch('https://api.cloudflare.com/client/v4/accounts/' + id + '/' + path, {
-      headers: { Authorization: 'Bearer ' + token }, signal,
-    })
-    if (!response.ok) throw new Error()
-    const data = await response.json() as { success: boolean; result: T; result_info?: { total_pages: number } }
-    if (!data.success) throw new Error()
-    return data
+    const operation = path.startsWith('workers/scripts/') ? 'Worker subdomain' : path.split('?')[0]
+    let status: number | undefined
+    try {
+      const response = await fetch('https://api.cloudflare.com/client/v4/accounts/' + id + '/' + path, {
+        headers: { Authorization: 'Bearer ' + token }, signal,
+      })
+      status = response.status
+      const data = await response.json() as {
+        success: boolean; result: T; result_info?: { total_pages: number }; errors?: { code: number }[]
+      }
+      if (response.ok && data.success) return data
+      const code = data.errors?.[0]?.code
+      throw new DirectoryError(`Cloudflare ${operation} failed (HTTP ${status}${Number.isInteger(code) ? ', code ' + code : ''}).`)
+    } catch (error) {
+      if (error instanceof DirectoryError) throw error
+      if (signal.aborted) throw new DirectoryError(`Timed out loading ${operation}.`)
+      throw new DirectoryError(status ? `Invalid response from ${operation} (HTTP ${status}).` : `Could not reach Cloudflare for ${operation}.`)
+    }
   }
   async function list<T>(path: string) {
     const items: T[] = []
@@ -46,7 +59,9 @@ export async function onRequestGet({ env }: { env: Env }) {
       }
     }
     return Response.json(apps.sort((a,b) => a.name.localeCompare(b.name)), { headers })
-  } catch {
-    return Response.json({ error: 'Could not load apps. Check Cloudflare connectivity and Workers and Pages read permissions.' }, { status: 502, headers })
+  } catch (cause) {
+    const error = cause instanceof DirectoryError ? cause.message : 'Unexpected Cloudflare directory response.'
+    console.error(error)
+    return Response.json({ error }, { status: 502, headers })
   }
 }
