@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
+declare const __BUILD_DATE__: string
+const buildDate = new Date(__BUILD_DATE__).toLocaleDateString(undefined, { dateStyle: 'medium' })
+
 type AppLink = { name: string; host: string; type: string }
 
 export default function App() {
@@ -28,6 +31,7 @@ export default function App() {
   return <main>
     <header>
       <h1>PWA Hub</h1>
+      <time dateTime={__BUILD_DATE__}>Updated {buildDate}</time>
     </header>
     <p role="status">{message || apps.length + (apps.length === 1 ? ' app' : ' apps')}</p>
     <section aria-label="Applications">

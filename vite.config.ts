@@ -13,6 +13,7 @@ function registerApps(server: ViteDevServer | PreviewServer) {
 }
 
 export default defineConfig({
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
   plugins: [react(), {
     name: 'cloudflare-apps',
     configureServer: registerApps,
