@@ -2,14 +2,15 @@ import { Parser } from 'htmlparser2'
 
 export type AppService = { fetch(request: Request): Promise<Response> }
 
-export async function getMetadata(host: string, service?: AppService) {
+export async function getMetadata(host: string, service?: AppService, fallbackIcon?: string) {
   const origin = 'https://' + host
   const signal = AbortSignal.timeout(3000)
   async function read(url: URL) {
     if (url.origin !== origin) return ''
-    const request = new Request(url, { signal, redirect: 'error' })
+    const request = new Request(url, { signal, redirect: 'manual' })
     const response = await (service ? service.fetch(request) : fetch(request))
     if (!response.ok || !response.body) {
+      console.warn('Metadata request failed', host, response.status)
       await response.body?.cancel()
       return ''
     }
@@ -64,12 +65,12 @@ export async function getMetadata(host: string, service?: AppService) {
         if (best) appIcon = new URL(best.src, url).href
       }
     }
-  } catch {
-    // Keep HTML metadata when the manifest is missing or invalid.
+  } catch (error) {
+    console.warn('Metadata lookup failed', host, error instanceof Error ? error.message : 'Unknown error')
   }
 
   const icons = new Set<string>()
-  for (const src of [appIcon, touchIcon, favicon, '/favicon.ico']) {
+  for (const src of [appIcon, touchIcon, fallbackIcon, favicon, '/favicon.ico']) {
     if (!src) continue
     try {
       const url = new URL(src, origin)

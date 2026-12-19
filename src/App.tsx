@@ -40,7 +40,12 @@ export default function App() {
 
   return <main>
     <header>
-      <h1>PWA Hub</h1>
+      <h1>PWA <span className="hub-accent">Hub
+        <svg aria-hidden="true" viewBox="0 0 144 30" fill="none">
+          <path d="M3 20C31 6 99 2 113 12C125 22 86 30 92 18C97 8 126 14 141 3"
+            stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+        </svg>
+      </span></h1>
       <time dateTime={__BUILD_DATE__}>Updated on {buildDate}</time>
     </header>
     {message !== null && <AdBanner />}
