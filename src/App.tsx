@@ -48,6 +48,14 @@ export default function App() {
       </span></h1>
       <time dateTime={__BUILD_DATE__}>Updated on {buildDate}</time>
     </header>
+    <p className="intro">
+      These are <a href="https://en.wikipedia.org/wiki/Progressive_web_app">Progressive Web Apps</a> which means you can use them in your browser or install them as you would with native apps.
+      This is a growing list of apps that I personally maintain for my own personal enjoyment, and ultimately for your enjoyment as well.
+      And best of all, these will always remain FREE.
+    </p>
+    <p className="intro">
+      You can <a href="mailto:an_eddie@yahoo">contact me</a> for suggestions, for reporting bugs, or just to give me a shout-out
+    </p>
     {message !== null && <AdBanner />}
     <p role="status" className={message === null ? 'loading' : undefined}>
       {message === null
