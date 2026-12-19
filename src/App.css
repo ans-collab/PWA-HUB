@@ -72,9 +72,12 @@ p { margin: 24px 0; }
 section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 18px; }
 section a { display: block; padding: 26px; text-decoration: none; overflow-wrap: anywhere; box-shadow: 0 4px 10px #20252305; }
 section a:hover { border-color: #ec7428; }
-.icon { display: inline-grid; place-items: center; background: #ffebd9; color: #983800; font-size: 18px; font-weight: bold; width: 52px; height: 52px; border-radius: 14px; margin-bottom: 32px; }
+.tile-header { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-bottom: 32px; }
+.categories { display: flex; flex-wrap: wrap; gap: 6px; }
+.categories span { background: #ffebd9; color: #873600; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; text-transform: capitalize; }
+.icon { display: inline-grid; place-items: center; background: #ffebd9; color: #983800; font-size: 18px; font-weight: bold; width: 52px; height: 52px; border-radius: 14px; }
 .icon img { width: 52px; height: 52px; object-fit: contain; border-radius: inherit; }
-.arrow { float: right; font-size: 24px; }
+.arrow { align-self: start; font-size: 24px; }
 a small, strong { display: block; }
 strong { margin: 6px 0; font-size: 23px; color: #202523; }
 

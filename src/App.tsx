@@ -5,7 +5,13 @@ import './App.css'
 declare const __BUILD_DATE__: string
 const buildDate = new Date(__BUILD_DATE__).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-type AppLink = { name: string; description?: string; icons?: string[]; host: string; type: string }
+const defaultCategories: Record<string, string[]> = {
+  'pwa-rampart-storm': ['games'],
+  'pwa-task-garden': ['productivity'],
+  'simply-weather': ['weather'],
+}
+
+type AppLink = { categories?: string[]; name: string; description?: string; icons?: string[]; host: string; type: string }
 
 function AppIcon({ name, icons }: Pick<AppLink, 'name' | 'icons'>) {
   const [index, setIndex] = useState(0)
@@ -65,10 +71,16 @@ export default function App() {
         : message || apps.length + (apps.length === 1 ? ' app' : ' apps')}
     </p>
     <section aria-label="Applications">
-      {apps.map(({ name, host, type, description, icons }) =>
+      {apps.map(({ name, host, type, description, icons, categories }) =>
         <a key={host} href={'https://' + host} target="_blank" rel="noopener noreferrer">
-          <AppIcon name={name} icons={icons} />
-          <span className="arrow" aria-hidden="true">↗</span>
+          <span className="tile-header">
+            <AppIcon name={name} icons={icons} />
+            <span className="categories">
+              {(categories?.length ? categories : Object.hasOwn(defaultCategories, name) ? defaultCategories[name] : ['other'])
+                .map(category => <span key={category}>{category}</span>)}
+            </span>
+            <span className="arrow" aria-hidden="true">↗</span>
+          </span>
           {type !== 'Worker' && <small>{type}</small>}
           <strong>{name.replace(/^pwa-/i, '').replaceAll('-', ' ').toUpperCase()}</strong>
           {description && <span>{description}</span>}

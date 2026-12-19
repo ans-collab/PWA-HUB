@@ -30,6 +30,7 @@ export async function getMetadata(host: string, service?: AppService, fallbackIc
     }
   }
 
+  const categories = new Set<string>()
   let description = ''
   let touchIcon = ''
   let favicon = ''
@@ -57,6 +58,11 @@ export async function getMetadata(host: string, service?: AppService, fallbackIc
       const url = new URL(manifest, origin)
       const data = JSON.parse(await read(url))
       if (typeof data.description === 'string') description ||= data.description.trim()
+      if (Array.isArray(data.categories)) {
+        for (const category of data.categories) {
+          if (typeof category === 'string' && category.trim()) categories.add(category.trim().toLowerCase())
+        }
+      }
       if (Array.isArray(data.icons)) {
         const icons = data.icons.filter((icon: { src?: string }) =>
           typeof icon?.src === 'string' && icon.src.trim())
@@ -79,5 +85,5 @@ export async function getMetadata(host: string, service?: AppService, fallbackIc
       // Skip malformed icon links.
     }
   }
-  return { description, icons: [...icons] }
+  return { description, categories: [...categories], icons: [...icons] }
 }
