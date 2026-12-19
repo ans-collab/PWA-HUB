@@ -1,0 +1,79 @@
+import { Parser } from 'htmlparser2'
+
+export async function getMetadata(host: string) {
+  const origin = 'https://' + host
+  const signal = AbortSignal.timeout(3000)
+  async function read(url: URL) {
+    if (url.origin !== origin) return ''
+    const response = await fetch(url, { signal, redirect: 'error' })
+    if (!response.ok || !response.body) {
+      await response.body?.cancel()
+      return ''
+    }
+    const reader = response.body.getReader()
+    const decoder = new TextDecoder()
+    let text = ''
+    try {
+      while (text.length < 65536) {
+        const { value, done } = await reader.read()
+        if (done) break
+        text += decoder.decode(value, { stream: true })
+        if (/<\/head>/i.test(text)) break
+      }
+      return text + decoder.decode()
+    } finally {
+      void reader.cancel().catch(() => {})
+    }
+  }
+
+  let description = ''
+  let touchIcon = ''
+  let favicon = ''
+  let appIcon = ''
+  try {
+    let socialDescription = ''
+    let manifest = ''
+    const parser = new Parser({
+      onopentag(tag, attrs) {
+        if (tag === 'meta') {
+          const key = (attrs.name || attrs.property)?.toLowerCase()
+          if (key === 'description') description ||= attrs.content?.trim()
+          if (key === 'og:description') socialDescription ||= attrs.content?.trim()
+        }
+        if (tag !== 'link' || !attrs.href) return
+        const rel = attrs.rel?.toLowerCase().split(/\s+/)
+        if (rel?.includes('manifest')) manifest = attrs.href
+        if (rel?.includes('apple-touch-icon')) touchIcon ||= attrs.href
+        if (rel?.includes('icon')) favicon ||= attrs.href
+      },
+    })
+    parser.end(await read(new URL(origin)))
+    description ||= socialDescription
+    if (manifest) {
+      const url = new URL(manifest, origin)
+      const data = JSON.parse(await read(url))
+      if (typeof data.description === 'string') description ||= data.description.trim()
+      if (Array.isArray(data.icons)) {
+        const icons = data.icons.filter((icon: { src?: string }) =>
+          typeof icon?.src === 'string' && icon.src.trim())
+        const best = icons.find((icon: { sizes?: string }) =>
+          icon.sizes === 'any' || Number.parseInt(icon.sizes ?? '') >= 104) ?? icons[0]
+        if (best) appIcon = new URL(best.src, url).href
+      }
+    }
+  } catch {
+    // Keep HTML metadata when the manifest is missing or invalid.
+  }
+
+  const icons = new Set<string>()
+  for (const src of [appIcon, touchIcon, favicon, '/favicon.ico']) {
+    if (!src) continue
+    try {
+      const url = new URL(src, origin)
+      if (url.protocol === 'https:') icons.add(url.href)
+    } catch {
+      // Skip malformed icon links.
+    }
+  }
+  return { description, icons: [...icons] }
+}

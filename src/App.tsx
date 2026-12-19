@@ -5,7 +5,17 @@ import './App.css'
 declare const __BUILD_DATE__: string
 const buildDate = new Date(__BUILD_DATE__).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
-type AppLink = { name: string; host: string; type: string }
+type AppLink = { name: string; description?: string; icons?: string[]; host: string; type: string }
+
+function AppIcon({ name, icons }: Pick<AppLink, 'name' | 'icons'>) {
+  const [index, setIndex] = useState(0)
+  const src = icons?.[index]
+  return <span className="icon" aria-hidden="true">
+    {src
+      ? <img key={src} src={src} alt="" referrerPolicy="no-referrer" onError={() => setIndex(index + 1)} />
+      : name.slice(0, 2).toUpperCase()}
+  </span>
+}
 
 export default function App() {
   const [apps, setApps] = useState<AppLink[]>([])
@@ -42,13 +52,13 @@ export default function App() {
         : message || apps.length + (apps.length === 1 ? ' app' : ' apps')}
     </p>
     <section aria-label="Applications">
-      {apps.map(({ name, host, type }) =>
+      {apps.map(({ name, host, type, description, icons }) =>
         <a key={host} href={'https://' + host} target="_blank" rel="noopener noreferrer">
-          <span className="icon" aria-hidden="true">{name.slice(0, 2).toUpperCase()}</span>
+          <AppIcon name={name} icons={icons} />
           <span className="arrow" aria-hidden="true">↗</span>
-          <small>{type}</small>
-          <strong>{name}</strong>
-          <span>{host}</span>
+          {type !== 'Worker' && <small>{type}</small>}
+          <strong>{name.replace(/^pwa-/i, '').replaceAll('-', ' ').toUpperCase()}</strong>
+          {description && <span>{description}</span>}
         </a>
       )}
     </section>

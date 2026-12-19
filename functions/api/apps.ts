@@ -1,3 +1,5 @@
+import { getMetadata } from '../../server/metadata.ts'
+
 type Env = { CF_ACCOUNT_ID?: string; CF_API_TOKEN?: string }
 type Project = { name: string; subdomain: string }
 type Domain = { service: string; hostname: string }
@@ -62,7 +64,11 @@ export async function onRequestGet({ env }: { env: Env }) {
         apps.push({ name: script.id, host, type: 'Worker' })
       }
     }
-    return Response.json(apps.sort((a,b) => a.name.localeCompare(b.name)), { headers })
+    apps.sort((a, b) => a.name.localeCompare(b.name))
+    const directory = await Promise.all(apps.map(async app => ({
+      ...app, ...await getMetadata(app.host),
+    })))
+    return Response.json(directory, { headers })
   } catch (cause) {
     const error = cause instanceof DirectoryError ? cause.message : 'Unexpected Cloudflare directory response.'
     console.error(error)
