@@ -1,6 +1,12 @@
-import { getMetadata } from '../../server/metadata.ts'
+import { type AppService, getMetadata } from '../../server/metadata.ts'
 
-type Env = { CF_ACCOUNT_ID?: string; CF_API_TOKEN?: string }
+const bindings = {
+  'pwa-rampart-storm': 'APP_PWA_RAMPART_STORM',
+  'pwa-task-garden': 'APP_PWA_TASK_GARDEN',
+  'simply-weather': 'APP_SIMPLY_WEATHER',
+} as const
+type Env = { CF_ACCOUNT_ID?: string; CF_API_TOKEN?: string } &
+  Partial<Record<typeof bindings[keyof typeof bindings], AppService>>
 type Project = { name: string; subdomain: string }
 type Domain = { service: string; hostname: string }
 class DirectoryError extends Error {}
@@ -65,9 +71,13 @@ export async function onRequestGet({ env }: { env: Env }) {
       }
     }
     apps.sort((a, b) => a.name.localeCompare(b.name))
-    const directory = await Promise.all(apps.map(async app => ({
-      ...app, ...await getMetadata(app.host),
-    })))
+    const directory = await Promise.all(apps.map(async app => {
+      // Sibling workers.dev routes need a service binding in production.
+      const service = app.type === 'Worker' && Object.hasOwn(bindings, app.name)
+        ? env[bindings[app.name as keyof typeof bindings]]
+        : undefined
+      return { ...app, ...await getMetadata(app.host, service) }
+    }))
     return Response.json(directory, { headers })
   } catch (cause) {
     const error = cause instanceof DirectoryError ? cause.message : 'Unexpected Cloudflare directory response.'

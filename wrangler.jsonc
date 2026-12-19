@@ -2,6 +2,11 @@
   "name": "pwa-hub",
   "main": "worker.ts",
   "compatibility_date": "2026-01-01",
+  "services": [
+    { "binding": "APP_PWA_RAMPART_STORM", "service": "pwa-rampart-storm" },
+    { "binding": "APP_PWA_TASK_GARDEN", "service": "pwa-task-garden" },
+    { "binding": "APP_SIMPLY_WEATHER", "service": "simply-weather" }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

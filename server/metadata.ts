@@ -1,11 +1,14 @@
 import { Parser } from 'htmlparser2'
 
-export async function getMetadata(host: string) {
+export type AppService = { fetch(request: Request): Promise<Response> }
+
+export async function getMetadata(host: string, service?: AppService) {
   const origin = 'https://' + host
   const signal = AbortSignal.timeout(3000)
   async function read(url: URL) {
     if (url.origin !== origin) return ''
-    const response = await fetch(url, { signal, redirect: 'error' })
+    const request = new Request(url, { signal, redirect: 'error' })
+    const response = await (service ? service.fetch(request) : fetch(request))
     if (!response.ok || !response.body) {
       await response.body?.cancel()
       return ''
